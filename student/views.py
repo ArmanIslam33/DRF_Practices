@@ -17,7 +17,7 @@ def home_page(req):
 def student_list_view(request):
     
     if request.method == "GET":
-        students_data = studentModel.objects.all()
+        students_data = StudentModel.objects.all()
         serializer = StudentSerializer(students_data,many=True)
         return Response({
             'success' : True,
@@ -46,8 +46,8 @@ def student_list_view(request):
 def student_detail_view(request,id):
     
     try:
-        student_data = studentModel.objects.get(id=id)
-    except studentModel.DoesNotExist:
+        student_data = StudentModel.objects.get(id=id)
+    except StudentModel.DoesNotExist:
         return Response({
             'success' : False,
             'message' : 'No Data Found',
@@ -69,7 +69,7 @@ def student_detail_view(request,id):
                 'success' : True,
                 'message' : 'Datas Updated Successfully',
                 'data' : serializer.data
-            },status=status.HTTP_201_CREATED)
+            },status=status.HTTP_200_OK)
     
         return Response({
             'success' : False,
@@ -78,7 +78,7 @@ def student_detail_view(request,id):
         },status=status.HTTP_400_BAD_REQUEST)
         
     elif request.method == "PATCH":
-        serializer = StudentSerializer(student_data,data=request.data)
+        serializer = StudentSerializer(student_data,data=request.data,partial=True)
         if serializer.is_valid():
             serializer.save()
             return Response({

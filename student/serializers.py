@@ -3,5 +3,5 @@ from .models import *
 
 class StudentSerializer(serializers.ModelSerializer):
     class Meta:
-        model = studentModel
+        model = StudentModel
         fields = '__all__'
