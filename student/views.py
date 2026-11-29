@@ -42,7 +42,7 @@ def student_list_view(request):
         },status=status.HTTP_400_BAD_REQUEST)
     
 
-@api_view(['GET','DELETE'])
+@api_view(['GET','DELETE','PUT','PATCH'])
 def student_detail_view(request,id):
     
     try:
@@ -60,6 +60,38 @@ def student_detail_view(request,id):
             'message' : 'Datas Get Successfully',
             'data' : serializer.data
         })
+        
+    elif request.method == "PUT":
+        serializer = StudentSerializer(student_data,data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                'success' : True,
+                'message' : 'Datas Updated Successfully',
+                'data' : serializer.data
+            },status=status.HTTP_201_CREATED)
+    
+        return Response({
+            'success' : False,
+            'message' : 'Invalid Credentials',
+            'data' : serializer.errors
+        },status=status.HTTP_400_BAD_REQUEST)
+        
+    elif request.method == "PATCH":
+        serializer = StudentSerializer(student_data,data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                'success' : True,
+                'message' : 'Datas Updated Successfully',
+                'data' : serializer.data
+            },status=status.HTTP_201_CREATED)
+    
+        return Response({
+            'success' : False,
+            'message' : 'Invalid Credentials',
+            'data' : serializer.errors
+        },status=status.HTTP_400_BAD_REQUEST)
     
     elif request.method == "DELETE":
         student_data.delete()
