@@ -13,13 +13,33 @@ def home_page(req):
     return HttpResponse('Home Page')
 
 
-@api_view(['GET'])
+@api_view(['GET','POST'])
 def student_list_view(request):
     
     if request.method == "GET":
         students_data = studentModel.objects.all()
         serializer = StudentSerializer(students_data,many=True)
-        return Response(serializer.data)
+        return Response({
+            'success' : True,
+            'message' : 'All Datas Got Successfully',
+            'datas' : serializer.data
+        })
+    
+    elif request.method == "POST":
+        serializer = StudentSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                'success' : True,
+                'message' : 'Datas Created Successfully',
+                'data' : serializer.data
+            },status=status.HTTP_201_CREATED)
+            
+        return Response({
+            'success' : False,
+            'message' : 'Invalid Credentials',
+            'data' : serializer.errors
+        },status=status.HTTP_400_BAD_REQUEST)
     
 
 @api_view(['GET','DELETE'])
@@ -28,11 +48,18 @@ def student_detail_view(request,id):
     try:
         student_data = studentModel.objects.get(id=id)
     except studentModel.DoesNotExist:
-        return Response(status=status.HTTP_404_NOT_FOUND) 
+        return Response({
+            'success' : False,
+            'message' : 'No Data Found',
+        },status=status.HTTP_404_NOT_FOUND) 
     
     if request.method == "GET":
         serializer = StudentSerializer(student_data)
-        return Response(serializer.data)
+        return Response({
+            'success' : True,
+            'message' : 'Datas Get Successfully',
+            'data' : serializer.data
+        })
     
     elif request.method == "DELETE":
         student_data.delete()
