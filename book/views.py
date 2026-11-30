@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from .models import *
+from .models import BookModel
 from .serializers import BookSerializer
 
 from rest_framework.views import APIView
@@ -8,7 +8,7 @@ from rest_framework.response import Response
 
 # Create your views here.
 
-class book_list_view(APIView):
+class BookListView(APIView):
     
     def get(self, request):
         book_data = BookModel.objects.all()
@@ -31,12 +31,13 @@ class book_list_view(APIView):
             },status=status.HTTP_201_CREATED)
         return Response({
             'success' : False,
-            'message' : 'Invalid credentials',
+            'message' : 'Invalid Data',
+            'errors': serializer.errors
         },status=status.HTTP_400_BAD_REQUEST)
         
         
 
-class book_detail_view(APIView):
+class BookDetailView(APIView):
     
     def get(self, request, pk):
         try:
@@ -45,7 +46,7 @@ class book_detail_view(APIView):
             return Response({
                 "success": False,
                 "message": "Invalid Credential"
-            },status=status.HTTP_204_NO_CONTENT)
+            },status=status.HTTP_404_NOT_FOUND)
             
         serializer = BookSerializer(book_data)
         return Response({
@@ -62,7 +63,7 @@ class book_detail_view(APIView):
             return Response({
                 "success": False,
                 "message": "Invalid Credential"
-            },status=status.HTTP_204_NO_CONTENT)
+            },status=status.HTTP_404_NOT_FOUND)
             
         serializer = BookSerializer(book_data,data=request.data)
         if serializer.is_valid():
@@ -74,7 +75,8 @@ class book_detail_view(APIView):
             },status=status.HTTP_200_OK)
         return Response({
             "success": False,
-            "message": "Invalid Credentials!",
+            "message": "Invalid data!",
+            'errors': serializer.errors
         },status=status.HTTP_400_BAD_REQUEST)
         
             
@@ -86,7 +88,7 @@ class book_detail_view(APIView):
             return Response({
                 "success": False,
                 "message": "Invalid Credential"
-            },status=status.HTTP_204_NO_CONTENT)
+            },status=status.HTTP_404_NOT_FOUND)
             
         serializer = BookSerializer(book_data,data=request.data,partial=True)
         if serializer.is_valid():
@@ -98,7 +100,8 @@ class book_detail_view(APIView):
             },status=status.HTTP_200_OK)
         return Response({
             "success": False,
-            "message": "Invalid Credentials!",
+            "message": "Invalid data!",
+            'errors': serializer.errors
         },status=status.HTTP_400_BAD_REQUEST)
         
     
@@ -109,12 +112,12 @@ class book_detail_view(APIView):
             return Response({
                 "success": False,
                 "message": "Invalid Credential"
-            },status=status.HTTP_204_NO_CONTENT)
+            },status=status.HTTP_404_NOT_FOUND)
         book_data.delete()
         return Response({
             "success": True,
             'messge': "Data deleted successfully!"
-        },status=status.HTTP_204_NO_CONTENT)
+        },status=status.HTTP_103_EARLY_HINTS)
         
             
         
