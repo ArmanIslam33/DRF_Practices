@@ -33,3 +33,90 @@ class book_list_view(APIView):
             'success' : False,
             'message' : 'Invalid credentials',
         },status=status.HTTP_400_BAD_REQUEST)
+        
+        
+
+class book_detail_view(APIView):
+    
+    def get(self, request, pk):
+        try:
+            book_data = BookModel.objects.get(pk=pk)
+        except BookModel.DoesNotExist:
+            return Response({
+                "success": False,
+                "message": "Invalid Credential"
+            },status=status.HTTP_204_NO_CONTENT)
+            
+        serializer = BookSerializer(book_data)
+        return Response({
+            'success' : True,
+            'message' : 'Datas Get Successfully',
+            'data' : serializer.data
+        },status=status.HTTP_200_OK)
+    
+    
+    def put(self,request,pk):
+        try:
+            book_data = BookModel.objects.get(pk=pk)
+        except BookModel.DoesNotExist:
+            return Response({
+                "success": False,
+                "message": "Invalid Credential"
+            },status=status.HTTP_204_NO_CONTENT)
+            
+        serializer = BookSerializer(book_data,data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                "success": True,
+                "message": "Data Updated Successfully!",
+                "data": serializer.data
+            },status=status.HTTP_200_OK)
+        return Response({
+            "success": False,
+            "message": "Invalid Credentials!",
+        },status=status.HTTP_400_BAD_REQUEST)
+        
+            
+    def patch(self,request,pk):
+        
+        try:
+            book_data = BookModel.objects.get(pk=pk)
+        except BookModel.DoesNotExist:
+            return Response({
+                "success": False,
+                "message": "Invalid Credential"
+            },status=status.HTTP_204_NO_CONTENT)
+            
+        serializer = BookSerializer(book_data,data=request.data,partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                "success": True,
+                "message": "Data Updated Successfully!",
+                "data": serializer.data
+            },status=status.HTTP_200_OK)
+        return Response({
+            "success": False,
+            "message": "Invalid Credentials!",
+        },status=status.HTTP_400_BAD_REQUEST)
+        
+    
+    def delete(self,request,pk):
+        try:
+            book_data = BookModel.objects.get(pk=pk)
+        except BookModel.DoesNotExist:
+            return Response({
+                "success": False,
+                "message": "Invalid Credential"
+            },status=status.HTTP_204_NO_CONTENT)
+        book_data.delete()
+        return Response({
+            "success": True,
+            'messge': "Data deleted successfully!"
+        },status=status.HTTP_204_NO_CONTENT)
+        
+            
+        
+        
+               

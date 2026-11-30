@@ -95,4 +95,7 @@ def student_detail_view(request,id):
     
     elif request.method == "DELETE":
         student_data.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response({
+            "success": True,
+            'messge': "Data deleted successfully!"
+        },status=status.HTTP_204_NO_CONTENT)
