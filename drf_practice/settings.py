@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'student',
     'book',
     'course_generic',
+    'product_viewsets_',
 ]
 
 MIDDLEWARE = [
